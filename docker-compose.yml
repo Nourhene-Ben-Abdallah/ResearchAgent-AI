@@ -1,0 +1,64 @@
+services:
+  model-init:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.11-slim
+        WORKDIR /app
+        RUN pip install --no-cache-dir huggingface_hub
+        COPY scripts ./scripts
+    command: python scripts/download_models.py --dest /models
+    volumes: ["models_data:/models"]
+  ollama:
+    image: ollama/ollama   # épingler une version
+    environment: {OLLAMA_MODELS: /models/ollama}
+    volumes: ["models_data:/models"]
+  qdrant:
+    image: qdrant/qdrant   # épingler une version
+    volumes: ["qdrant_data:/qdrant/storage"]
+  neo4j:
+    image: neo4j:5
+    environment: {NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:?à définir dans .env}"}
+    volumes: ["neo4j_data:/data"]
+  mlflow:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.11-slim
+        WORKDIR /app
+        RUN pip install --no-cache-dir mlflow
+    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:////mlflow/db.sqlite --artifacts-destination /mlflow/artifacts
+    volumes: ["mlflow_data:/mlflow"]
+    ports: ["127.0.0.1:5000:5000"]
+  api:
+    image: ${API_IMAGE:-researchagent-api:local}
+    build: {context: ., dockerfile: docker/Dockerfile.api}
+    environment: {HF_HOME: /models/hf, MODELS_DIR: /models}
+    volumes: ["models_data:/models:ro"]
+    ports: ["${API_PORT:-8000}:8000"]
+    depends_on:
+      model-init: {condition: service_completed_successfully}
+      ollama: {condition: service_started}
+      qdrant: {condition: service_started}
+      neo4j: {condition: service_started}
+  ui:
+    build: {context: ., dockerfile: docker/Dockerfile.ui}
+    environment: {API_URL: "http://api:8000"}
+    ports: ["8501:8501"]
+    depends_on: [api]
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana
+    environment: {GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:?à définir dans .env}"}
+    volumes: ["./monitoring/grafana:/etc/grafana/provisioning:ro"]
+    ports: ["3000:3000"]
+volumes:
+  models_data: {external: true}
+  qdrant_data:
+  neo4j_data:
+  mlflow_data:

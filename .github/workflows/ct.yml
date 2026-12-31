@@ -1,0 +1,11 @@
+name: CT
+on:
+  workflow_dispatch:
+  
+jobs:
+  retrain:
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e ".[ml]"
+      - run: dvc pull && dvc repro

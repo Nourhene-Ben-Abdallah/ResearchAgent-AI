@@ -1,0 +1,8 @@
+chunk:
+  size: 400
+  overlap: 60
+reranker:
+  base_model: BAAI/bge-reranker-v2-m3
+  epochs: 2
+  batch_size: 8
+  learning_rate: 2.0e-5

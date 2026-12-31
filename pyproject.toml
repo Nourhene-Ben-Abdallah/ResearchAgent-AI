@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "researchagent"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["fastapi", "uvicorn[standard]", "pydantic", "prometheus-client"]
+
+[project.optional-dependencies]
+ml = ["docling", "sentence-transformers", "qdrant-client", "neo4j", "langgraph", "gliner",
+      "mlflow", "dvc", "prefect", "evidently", "huggingface_hub"]
+ui = ["streamlit", "requests"]
+dev = ["pytest", "httpx", "ruff", "locust"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110

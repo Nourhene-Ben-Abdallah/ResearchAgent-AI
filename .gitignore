@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.egg-info/
+.venv/
+mlruns/
+backup/
+artifacts/
+data/**
+!data/**/
+!data/**/.gitkeep
+!data/**/*.dvc

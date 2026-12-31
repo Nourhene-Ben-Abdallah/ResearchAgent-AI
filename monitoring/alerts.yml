@@ -1,0 +1,6 @@
+groups:
+  - name: api
+    rules:
+      - alert: ApiIndisponible
+        expr: up{job="api"} == 0
+        for: 2m

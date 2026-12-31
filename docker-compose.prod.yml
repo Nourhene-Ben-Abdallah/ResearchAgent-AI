@@ -1,0 +1,11 @@
+services:
+  api:
+    restart: unless-stopped
+  ui:
+    restart: unless-stopped
+  qdrant:
+    restart: unless-stopped
+  neo4j:
+    restart: unless-stopped
+  ollama:
+    restart: unless-stopped

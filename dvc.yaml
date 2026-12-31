@@ -1,0 +1,24 @@
+stages:
+  parse:
+    cmd: python -m researchagent.ingestion.parse
+    deps: [data/raw, src/researchagent/ingestion/parse.py]
+    outs: [data/interim/parsed]
+  chunk:
+    cmd: python -m researchagent.ingestion.chunk
+    deps: [data/interim/parsed, src/researchagent/ingestion/chunk.py]
+    params: [chunk]
+    outs: [data/processed/chunks.jsonl]
+  build_pairs:
+    cmd: python -m researchagent.training.build_pairs
+    deps: [data/processed/chunks.jsonl, src/researchagent/training/build_pairs.py]
+    outs: [data/processed/pairs.jsonl]
+  train_reranker:
+    cmd: python -m researchagent.training.train_reranker
+    deps: [data/processed/pairs.jsonl, src/researchagent/training/train_reranker.py]
+    params: [reranker]
+    outs: [artifacts/reranker]
+  evaluate:
+    cmd: python -m researchagent.evaluation.retrieval_metrics
+    deps: [artifacts/reranker, data/benchmark]
+    metrics:
+      - reports/metrics.json: {cache: false}

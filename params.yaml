@@ -6,3 +6,7 @@ reranker:
   epochs: 2
   batch_size: 8
   learning_rate: 2.0e-5
+
+collect:
+  query: 'cat:cs.CL AND abs:"retrieval augmented generation"'
+  max_papers: 120

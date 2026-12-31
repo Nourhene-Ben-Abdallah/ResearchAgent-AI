@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "researchagent"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["fastapi", "uvicorn[standard]", "pydantic", "prometheus-client"]
+dependencies = ["fastapi", "uvicorn[standard]", "pydantic", "prometheus-client", "requests", "pyyaml"]
 
 [project.optional-dependencies]
 ml = ["docling", "sentence-transformers", "qdrant-client", "neo4j", "langgraph", "gliner",

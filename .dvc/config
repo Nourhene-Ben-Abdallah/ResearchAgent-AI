@@ -1,0 +1,8 @@
+[core]
+    remote = hf
+['remote "hf"']
+    url = s3://researchagent-dvc/dvc-store
+    endpointurl = https://nounou567.s3.hf.co
+    region = us-east-1
+    read_timeout = 300
+    connect_timeout = 60

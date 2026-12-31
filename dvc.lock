@@ -1,0 +1,20 @@
+schema: '2.0'
+stages:
+  parse:
+    cmd: python -m researchagent.ingestion.parse
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 7eb4ecba18de4dba1fbd4f8af636fd19.dir
+      size: 199458116
+      nfiles: 121
+    - path: src/researchagent/ingestion/parse.py
+      hash: md5
+      md5: e6f5c53f31f5bc3da57565892d1523aa
+      size: 2712
+    outs:
+    - path: data/interim/parsed
+      hash: md5
+      md5: a392a64c9742ed96a39db0033accbd97.dir
+      size: 53615652
+      nfiles: 120

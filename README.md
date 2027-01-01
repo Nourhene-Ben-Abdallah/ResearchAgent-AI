@@ -17,6 +17,7 @@ Projet MLOps, TEK-UP. Enseignante : Sonia Gharsalli. Réalisé par Nourhene Ben 
 - [Structure du dépôt](#structure-du-dépôt)
 - [Limites connues](#limites-connues)
 - [Feuille de route](#feuille-de-route)
+- [Graphe de connaissances](#graphe-de-connaissances-jour-7)
 
 ## État d'avancement
 
@@ -269,7 +270,6 @@ ui/                 interface Streamlit (jour 10)
 
 | Jour | Travail |
 |---|---|
-| 7 | Graphe de connaissances Neo4j |
 | 8 | GraphRAG |
 | 9 | Agents LangGraph |
 | 10 | API FastAPI et interface Streamlit |
@@ -278,3 +278,78 @@ ui/                 interface Streamlit (jour 10)
 | 13 | CI/CD/CT |
 | 14 | Monitoring |
 | 15 | Benchmark final et livraison |
+
+
+## Graphe de connaissances (jour 7)
+
+Le graphe Neo4j relie les articles, leurs auteurs, les méthodes, les tâches et les datasets.
+
+```mermaid
+flowchart LR
+    C[Chunks] --> G[GLiNER : entités]
+    G --> L[Qwen2.5-3B : relations]
+    L --> F[Filtrage par règles]
+    F --> V[Vérification des relations]
+    V --> N[(Neo4j)]
+    I[inventory.csv] --> N
+```
+
+| Composant | Choix |
+|---|---|
+| Entités | `urchade/gliner_medium-v2.1` (Method, Dataset, Metric, Task) |
+| Relations | `Qwen/Qwen2.5-3B-Instruct`, limité aux entités trouvées par GLiNER |
+| Base | Neo4j |
+| Relations du graphe | `WRITTEN_BY`, `PROPOSES`, `ADDRESSES`, `EVALUATED_ON` |
+
+### Exécution
+
+Ajouter `NEO4J_URI`, `NEO4J_USERNAME` et `NEO4J_PASSWORD` dans `.env`.
+
+L'extraction a été lancée sur Kaggle (GPU) :
+
+```bash
+python extract.py --input chunks.jsonl --output entities.jsonl --papers 15
+python relations.py --chunks chunks.jsonl --entities entities.jsonl --output relations.jsonl
+```
+
+Puis en local, avec les fichiers dans `data/processed/` :
+
+```bat
+python filter_proposes.py
+python apply_review.py
+python -m researchagent.graph.neo4j_store
+```
+
+`apply_review.py` lit `relations_controle_final.csv`, propre à cette extraction : après une nouvelle extraction, il faut refaire le contrôle.
+
+Le chargement n'efface pas les anciennes relations. Avant de recharger, exécuter dans Neo4j Browser :
+
+```cypher
+MATCH ()-[r:PROPOSES|ADDRESSES|EVALUATED_ON]->() DELETE r;
+```
+
+### Résultats
+
+Le graphe contient 120 articles et 644 auteurs. Les relations sémantiques couvrent 15 articles.
+
+| Étape | Relations |
+|---|---|
+| Extraction brute | 289 |
+| Après filtrage par règles | 45 |
+| Après correction | 28 |
+
+| Type | Précision après filtrage | Relations gardées |
+|---|---|---|
+| `PROPOSES` | 8/8 (100 %) | 8 |
+| `ADDRESSES` | 11/19 (58 %) | 11 |
+| `EVALUATED_ON` | 9/18 (50 %) | 9 |
+| **Total** | **28/45 (62 %)** | **28** |
+
+L'annotation a été préparée par un LLM à partir des extraits. La vérification manuelle reste à compléter.
+
+### Limites du graphe
+
+- 28 relations sur 15 des 120 articles : la couverture est faible.
+- Les règles de filtrage ont été réglées sur ces mêmes articles : la précision est probablement optimiste.
+- Le rappel n'est pas mesuré ; le filtre a pu retirer des relations correctes.
+- `CITES`, `Result` et `Metric` ne sont pas encore chargés.

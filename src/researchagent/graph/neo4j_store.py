@@ -1,6 +1,7 @@
-"""Stockage Neo4j : contraintes du schéma et chargement des articles et auteurs."""
+"""Stockage Neo4j : schéma, articles, auteurs et relations extraites."""
 
 import csv
+import json
 import logging
 import os
 from pathlib import Path
@@ -8,6 +9,13 @@ from pathlib import Path
 from neo4j import GraphDatabase
 
 INVENTORY = Path("data/raw/inventory.csv")
+RELATIONS = Path("data/processed/relations.jsonl")
+# MERGE des deux extrémités puis de la relation, qui garde son origine
+PATTERNS = {
+    "PROPOSES": "MERGE (a:Paper {id: row.source}) MERGE (b:Method {name: row.target})",
+    "ADDRESSES": "MERGE (a:Paper {id: row.source}) MERGE (b:Task {name: row.target})",
+    "EVALUATED_ON": "MERGE (a:Method {name: row.source}) MERGE (b:Dataset {name: row.target})",
+}
 UNIQUE = {"Paper": "id", "Author": "name", "Method": "name", "Task": "name", "Dataset": "name",
           "Metric": "name", "Result": "id"}
 
@@ -45,6 +53,21 @@ def read_papers(path: Path = INVENTORY) -> list[dict]:
         ]
 
 
+def load_relations(driver, path: Path = RELATIONS) -> None:
+    if not path.exists():
+        log.info("%s absent : relations non chargées", path)
+        return
+    with path.open(encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f]
+    for kind, merge in PATTERNS.items():
+        driver.execute_query(
+            f"UNWIND $rows AS row {merge} "
+            f"MERGE (a)-[r:{kind} {{paper_id: row.paper_id}}]->(b) "
+            "SET r.chunk_id = row.chunk_id, r.page = row.page, r.confidence = row.confidence",
+            rows=[r for r in rows if r["type"] == kind],
+        )
+
+
 def build_graph() -> None:
     with get_driver() as driver:
         driver.verify_connectivity()
@@ -65,6 +88,7 @@ def build_graph() -> None:
             """,
             papers=read_papers(),
         )
+        load_relations(driver)
         records, _, _ = driver.execute_query(
             "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS total ORDER BY label"
         )

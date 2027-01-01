@@ -10,7 +10,8 @@ dependencies = ["fastapi", "uvicorn[standard]", "pydantic", "prometheus-client",
 
 [project.optional-dependencies]
 ml = ["docling", "sentence-transformers", "qdrant-client", "neo4j", "langgraph", "gliner",
-      "mlflow", "dvc", "prefect", "evidently", "huggingface_hub"]
+      "mlflow", "dvc", "prefect", "evidently", "huggingface_hub",
+      "FlagEmbedding", "transformers<5"]
 ui = ["streamlit", "requests"]
 dev = ["pytest", "httpx", "ruff", "locust"]
 

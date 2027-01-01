@@ -8,6 +8,10 @@ stages:
     deps: [data/interim/parsed, src/researchagent/ingestion/chunk.py]
     params: [chunk]
     outs: [data/processed/chunks.jsonl]
+  embed:
+    cmd: python -m researchagent.indexing.embed
+    deps: [data/processed/chunks.jsonl, src/researchagent/indexing/embed.py]
+    outs: [data/processed/embeddings.jsonl]
   build_pairs:
     cmd: python -m researchagent.training.build_pairs
     deps: [data/processed/chunks.jsonl, src/researchagent/training/build_pairs.py]

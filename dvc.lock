@@ -40,3 +40,19 @@ stages:
       hash: md5
       md5: 08fda2c9048d92d9a899131b36684df6
       size: 7407601
+  embed:
+    cmd: python -m researchagent.indexing.embed
+    deps:
+    - path: data/processed/chunks.jsonl
+      hash: md5
+      md5: 08fda2c9048d92d9a899131b36684df6
+      size: 7407601
+    - path: src/researchagent/indexing/embed.py
+      hash: md5
+      md5: 0f4bed345306d9e286e1bc4377f739ff
+      size: 1865
+    outs:
+    - path: data/processed/embeddings.jsonl
+      hash: md5
+      md5: ff9ea43e0ec6dab2f60f10f90d03c799
+      size: 60303380

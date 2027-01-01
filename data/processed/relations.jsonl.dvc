@@ -1,0 +1,5 @@
+outs:
+- md5: a43a4d1fe40bbc24f5a0556adf0a2757
+  size: 18872
+  hash: md5
+  path: relations.jsonl

@@ -14,6 +14,7 @@ PROMPT = Path("configs/prompts/synthesis.txt")
 CONFIG = Path(f"configs/{os.getenv('APP_ENV', 'dev')}.yaml")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 MAX_CHARS = 2800  # par passage, pour que le contexte tienne dans num_ctx
+TOP_K = 3  # passages envoyés au LLM
 
 
 def build_context(passages: list[dict]) -> str:
@@ -65,17 +66,28 @@ def main() -> None:
 
     from researchagent.indexing.embed import embed, load_model
     from researchagent.indexing.qdrant_store import URL, search
+    from researchagent.retrieval import rerank as reranker
 
     parser = argparse.ArgumentParser()
     parser.add_argument("question")
+    parser.add_argument("--candidates", type=int, default=10, help="passages à reclasser")
+    parser.add_argument("--no-rerank", action="store_true", help="pour comparer sans reranker")
     args = parser.parse_args()
 
     start = time.perf_counter()
-    hits = search(QdrantClient(url=URL, timeout=60), embed([args.question])[0], limit=5)
+    limit = TOP_K if args.no_rerank else args.candidates
+    hits = search(QdrantClient(url=URL, timeout=60), embed([args.question])[0], limit=limit)
     retrieval_s = time.perf_counter() - start
-    # libère bge-m3 avant de charger le LLM (peu de RAM disponible)
+    # libère bge-m3 avant de charger le reranker (peu de RAM disponible)
     load_model.cache_clear()
     gc.collect()
+
+    start = time.perf_counter()
+    if not args.no_rerank:
+        hits = reranker.rerank(args.question, hits, top_k=TOP_K)
+        reranker._load.cache_clear()
+        gc.collect()
+    rerank_s = time.perf_counter() - start
 
     start = time.perf_counter()
     result = synthesize(args.question, [h.payload for h in hits])
@@ -88,7 +100,10 @@ def main() -> None:
         print("Attention : aucune citation valide.")
     if result["invalid_citations"]:
         print(f"Citations inexistantes : {result['invalid_citations']}")
-    print(f"\nRecherche (avec chargement) : {retrieval_s:.1f} s | Génération : {generation_s:.1f} s")
+    print(
+        f"\nRecherche (avec chargement) : {retrieval_s:.1f} s | "
+        f"Reranking (avec chargement) : {rerank_s:.1f} s | Génération : {generation_s:.1f} s"
+    )
 
 
 if __name__ == "__main__":

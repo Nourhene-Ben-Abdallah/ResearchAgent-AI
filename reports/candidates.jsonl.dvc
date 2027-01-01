@@ -1,0 +1,5 @@
+outs:
+- md5: b39a3bcadd5aaf4ec5b2363b4e4d00e2
+  size: 2803909
+  hash: md5
+  path: candidates.jsonl

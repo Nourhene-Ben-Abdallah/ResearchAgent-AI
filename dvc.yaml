@@ -14,8 +14,8 @@ stages:
     outs: [data/processed/embeddings.jsonl]
   build_pairs:
     cmd: python -m researchagent.training.build_pairs
-    deps: [data/processed/chunks.jsonl, src/researchagent/training/build_pairs.py]
-    outs: [data/processed/pairs.jsonl]
+    deps: [src/researchagent/training/build_pairs.py]
+    outs: [data/processed/pairs.jsonl, data/processed/pairs_val.jsonl]
   train_reranker:
     cmd: python -m researchagent.training.train_reranker
     deps: [data/processed/pairs.jsonl, src/researchagent/training/train_reranker.py]

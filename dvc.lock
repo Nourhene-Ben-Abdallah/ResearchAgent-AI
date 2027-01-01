@@ -10,11 +10,49 @@ stages:
       nfiles: 121
     - path: src/researchagent/ingestion/parse.py
       hash: md5
-      md5: e6f5c53f31f5bc3da57565892d1523aa
-      size: 2712
+      md5: 18da3b338eac0f5fca0547dd3c95378d
+      size: 2788
     outs:
     - path: data/interim/parsed
       hash: md5
       md5: a392a64c9742ed96a39db0033accbd97.dir
       size: 53615652
       nfiles: 120
+  chunk:
+    cmd: python -m researchagent.ingestion.chunk
+    deps:
+    - path: data/interim/parsed
+      hash: md5
+      md5: a392a64c9742ed96a39db0033accbd97.dir
+      size: 53615652
+      nfiles: 120
+    - path: src/researchagent/ingestion/chunk.py
+      hash: md5
+      md5: 3f66ca9447b29a7e2ce788fe82f354be
+      size: 5188
+    params:
+      params.yaml:
+        chunk:
+          size: 400
+          overlap: 60
+    outs:
+    - path: data/processed/chunks.jsonl
+      hash: md5
+      md5: 08fda2c9048d92d9a899131b36684df6
+      size: 7407601
+  embed:
+    cmd: python -m researchagent.indexing.embed
+    deps:
+    - path: data/processed/chunks.jsonl
+      hash: md5
+      md5: 08fda2c9048d92d9a899131b36684df6
+      size: 7407601
+    - path: src/researchagent/indexing/embed.py
+      hash: md5
+      md5: 0f4bed345306d9e286e1bc4377f739ff
+      size: 1865
+    outs:
+    - path: data/processed/embeddings.jsonl
+      hash: md5
+      md5: ff9ea43e0ec6dab2f60f10f90d03c799
+      size: 60303380

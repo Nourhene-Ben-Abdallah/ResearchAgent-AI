@@ -1,0 +1,6 @@
+outs:
+- md5: c534fa16f0ca68e1a8a28dde906fc2fc.dir
+  size: 10803
+  nfiles: 1
+  hash: md5
+  path: benchmark

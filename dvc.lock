@@ -56,3 +56,19 @@ stages:
       hash: md5
       md5: ff9ea43e0ec6dab2f60f10f90d03c799
       size: 60303380
+  build_pairs:
+    cmd: python -m researchagent.training.build_pairs
+    deps:
+    - path: src/researchagent/training/build_pairs.py
+      hash: md5
+      md5: 371faec4b281f08f404084356b244427
+      size: 2924
+    outs:
+    - path: data/processed/pairs.jsonl
+      hash: md5
+      md5: e7ed8bd6c1af035abd80ffc4caee59ab
+      size: 7769166
+    - path: data/processed/pairs_val.jsonl
+      hash: md5
+      md5: 1f6a086468fa62a05c68ccfc280d750f
+      size: 3458017

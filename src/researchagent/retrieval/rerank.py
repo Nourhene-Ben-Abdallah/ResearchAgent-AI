@@ -6,8 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 LOCAL = Path("artifacts/reranker")
-BASE = "BAAI/bge-reranker-v2-m3"
-
+BASE = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 @lru_cache(maxsize=1)
 def _load():
